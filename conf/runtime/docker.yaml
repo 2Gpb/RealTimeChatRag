@@ -14,3 +14,5 @@ qdrant:
   url: http://qdrant:6333
 
 domain_url: http://domain:8000
+
+embedding_cache: /app/.models

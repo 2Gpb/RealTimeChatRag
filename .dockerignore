@@ -8,3 +8,4 @@
 data/*
 !data/service_state.json
 **/__pycache__/
+!data/knowledge.jsonl

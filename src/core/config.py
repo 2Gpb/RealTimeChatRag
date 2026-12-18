@@ -12,4 +12,4 @@ _lock = Lock()
 def load_config() -> DictConfig:
     runtime = os.getenv("RUNTIME", "local")
     with _lock, initialize(version_base=None, config_path="../../conf"):
-        return compose(config_name="config", overrides=[f"runtime={runtime}"]).runtime
+        return compose(config_name="config", overrides=[f"runtime={runtime}"])

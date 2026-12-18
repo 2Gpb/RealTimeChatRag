@@ -1,3 +1,5 @@
 defaults:
   - runtime: local
+  - embedding: minilm
+  - retrieval: baseline
   - _self_

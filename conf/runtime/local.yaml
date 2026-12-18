@@ -16,3 +16,5 @@ domain_db:
   user: ${oc.env:DOMAIN_DB_USER}
 
 domain_url: http://127.0.0.1:${oc.env:DOMAIN_PORT}
+
+embedding_cache: .models

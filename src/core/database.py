@@ -7,7 +7,7 @@ from src.core.config import load_config
 
 
 def connect_domain():
-    config = load_config()
+    config = load_config().runtime
     return psycopg.connect(
         **config.domain_db,
         password=os.environ["DOMAIN_DB_PASSWORD"],
@@ -17,7 +17,7 @@ def connect_domain():
 
 
 def connect_agent():
-    config = load_config()
+    config = load_config().runtime
     return psycopg.connect(
         **config.postgres,
         password=os.environ["POSTGRES_PASSWORD"],

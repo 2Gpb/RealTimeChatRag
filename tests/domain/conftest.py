@@ -18,7 +18,7 @@ from src.domain.seed import seed
 @pytest.fixture(scope="session")
 def database():
     name = "test_domain_" + uuid4().hex
-    config = load_config()
+    config = load_config().runtime
     with psycopg.connect(
         **config.domain_db,
         password=os.environ["DOMAIN_DB_PASSWORD"],

@@ -7,7 +7,7 @@ from src.core.database import connect_agent, connect_domain
 
 
 def main() -> None:
-    config = load_config()
+    config = load_config().runtime
     errors = []
     for name, connect in {
         "Agent PostgreSQL": connect_agent,

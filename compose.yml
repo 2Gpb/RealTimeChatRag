@@ -34,7 +34,9 @@ services:
       retries: 20
 
   domain:
-    build: .
+    build:
+      context: .
+      target: domain
     environment:
       RUNTIME: docker
       DOMAIN_DB_NAME: ${DOMAIN_DB_NAME:?Run make env}
@@ -54,6 +56,19 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  rag:
+    profiles: [tools]
+    build:
+      context: .
+      target: rag
+    environment:
+      RUNTIME: docker
+    volumes:
+      - embedding_cache:/app/.models
+    depends_on:
+      qdrant:
+        condition: service_healthy
 
   qdrant:
     image: qdrant/qdrant:v1.16.3
@@ -78,3 +93,4 @@ volumes:
   postgres_data:
   qdrant_data:
   domain_postgres_data:
+  embedding_cache:

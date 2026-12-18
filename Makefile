@@ -8,6 +8,7 @@ up: env
 
 seed: env
 	docker compose exec -T domain python -m src.domain.seed
+	docker compose run --rm --build rag
 
 health: env
 	uv run --locked --env-file .env python -m tools.health

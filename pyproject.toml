@@ -16,3 +16,10 @@ dev = [
     "pytest>=9.2.0",
     "ruff",
 ]
+rag = [
+    "fastembed>=0.10.0",
+    "qdrant-client>=1.16,<1.18",
+]
+
+[tool.uv]
+default-groups = ["dev", "rag"]

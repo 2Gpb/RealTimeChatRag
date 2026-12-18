@@ -1,0 +1,5 @@
+collection: knowledge
+top_k: 5
+chunk_size: 500
+chunk_overlap: 50
+min_score: 0.30
