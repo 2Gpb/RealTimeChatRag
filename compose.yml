@@ -70,6 +70,7 @@ services:
       ANTON_TOKEN: ${ANTON_TOKEN:?Run make env}
       OLGA_TOKEN: ${OLGA_TOKEN:?Run make env}
       BORIS_TOKEN: ${BORIS_TOKEN:?Run make env}
+      RETRIEVAL: ${RETRIEVAL:-baseline}
       LLM_BASE_URL: ${LLM_BASE_URL}
       LLM_API_KEY: ${LLM_API_KEY:-}
     volumes:

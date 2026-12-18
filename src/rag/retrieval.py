@@ -1,3 +1,4 @@
+import re
 import sys
 from contextlib import closing
 
@@ -6,6 +7,21 @@ from qdrant_client import QdrantClient, models
 from src.core.config import load_config
 from src.core.embeddings import get_embedding_model
 from src.rag.schemas import SearchHit, SearchResult
+
+
+def terms(text: str) -> set[str]:
+    return set(re.findall(r"[^\W_]{3,}", text.casefold()))
+
+
+def rank(query: str, hits: list[SearchHit], limit: int) -> list[SearchHit]:
+    cfg = load_config().retrieval
+    words = terms(query)
+    if words and cfg.lexical_weight:
+        for hit in hits:
+            overlap = words & terms(f"{hit.title} {hit.text}")
+            hit.score += cfg.lexical_weight * len(overlap) / len(words)
+    hits.sort(key=lambda hit: hit.score, reverse=True)
+    return [hit for hit in hits if hit.score >= cfg.min_score][:limit]
 
 
 def search_knowledge(query: str, top_k: int | None = None) -> SearchResult:
@@ -30,13 +46,12 @@ def search_knowledge(query: str, top_k: int | None = None) -> SearchResult:
                     ),
                 ]
             ),
-            limit=limit,
-            score_threshold=config.retrieval.min_score,
+            limit=2 * limit,
         ).points
 
     result = SearchResult(hits=[], filtered_ids=[])
-    for point in points:
-        hit = SearchHit(**point.payload, score=point.score)
+    hits = [SearchHit(**point.payload, score=point.score) for point in points]
+    for hit in rank(query, hits, limit):
         if hit.source_kind != "manual" or hit.tenant_id is not None:
             result.filtered_ids.append(hit.document_id)
         else:

@@ -3,3 +3,4 @@ top_k: 5
 chunk_size: 500
 chunk_overlap: 50
 min_score: 0.30
+lexical_weight: 0.0

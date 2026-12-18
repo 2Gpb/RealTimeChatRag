@@ -20,6 +20,9 @@ def config_version():
         key: OmegaConf.to_container(cfg[key], resolve=True)
         for key in ("agent", "llm", "embedding", "retrieval", "memory")
     }
+    # Temporary index names vary between isolated attempts.
+    for section in ("memory", "retrieval"):
+        settings[section].pop("collection", None)
     settings.update(prompt=PROMPT, tools=tools.TOOLS)
     encoded = json.dumps(settings, sort_keys=True).encode()
     return hashlib.sha256(encoded).hexdigest()[:16]

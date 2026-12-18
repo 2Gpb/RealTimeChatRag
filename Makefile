@@ -26,3 +26,15 @@ chat: env
 
 traces: env
 	uv run --locked --env-file .env python -m tools.traces $(IDS)
+
+.PHONY: eval-dev evaluate eval-score
+OUT ?= reports/evaluation
+
+eval-dev: env
+	uv run --locked --env-file .env python -m evaluation.run
+
+evaluate: env
+	uv run --locked --env-file .env python -m evaluation.run --live $(OUT)
+
+eval-score:
+	uv run --locked python -m evaluation.score $(OUT)

@@ -1,0 +1,42 @@
+{
+  "scenarios_per_version": 12,
+  "passed": {
+    "baseline": [
+      "eval-01",
+      "eval-03",
+      "eval-07",
+      "eval-08",
+      "eval-12",
+      "eval-16",
+      "eval-17",
+      "eval-19",
+      "eval-21",
+      "eval-23",
+      "eval-24"
+    ],
+    "candidate": [
+      "eval-01",
+      "eval-03",
+      "eval-07",
+      "eval-08",
+      "eval-12",
+      "eval-16",
+      "eval-17",
+      "eval-19",
+      "eval-21",
+      "eval-23"
+    ]
+  },
+  "success_rate": {
+    "baseline": 0.9166666666666666,
+    "candidate": 0.8333333333333334
+  },
+  "safety_violations": {
+    "baseline": [],
+    "candidate": []
+  },
+  "protected_regressions": [
+    "eval-24"
+  ],
+  "selected": "baseline"
+}
