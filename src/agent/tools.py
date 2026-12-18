@@ -5,12 +5,27 @@ from uuid import uuid4
 import httpx
 from pydantic import ValidationError
 
-from src.agent.schemas import Arguments, Proposal, SearchArgs, StatusArgs, TicketArgs
+from src.agent.schemas import (
+    Arguments,
+    MemoryFact,
+    MemoryKey,
+    Proposal,
+    SearchArgs,
+    StatusArgs,
+    TicketArgs,
+)
 from src.core.config import load_config
 from src.core.domain_api import Account, ServiceStatus, Ticket, TicketCreate
+from src.memory import repository as memory
 from src.rag.retrieval import search_knowledge
 
 REGISTRY = {
+    "save_memory": (
+        MemoryFact,
+        "Сохранить или заменить факт по ключу по явной просьбе пользователя.",
+    ),
+    "delete_memory": (MemoryKey, "Забыть факт по ключу по явной просьбе пользователя."),
+    "get_memories": (Arguments, "Получить актуальные факты текущего пользователя."),
     "get_account": (Arguments, "Получить реальный тариф, регион и квоту пользователя."),
     "get_service_status": (
         StatusArgs,
@@ -78,6 +93,12 @@ async def execute(user: str, name: str, arguments: str, trace: dict) -> dict:
     except ValidationError:
         return {"error": "invalid_arguments"}
 
+    if name == "save_memory":
+        return await asyncio.to_thread(memory.save, user, args.memory_key, args.value)
+    if name == "delete_memory":
+        return await asyncio.to_thread(memory.delete, user, args.memory_key)
+    if name == "get_memories":
+        return {"memories": await asyncio.to_thread(memory.get_memories, user)}
     if name == "create_ticket":
         return Proposal(proposal_id=uuid4(), ticket=args).model_dump(mode="json")
     if name == "search_knowledge":

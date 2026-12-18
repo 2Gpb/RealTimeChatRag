@@ -9,11 +9,13 @@ from fastapi.responses import JSONResponse
 from src.agent.repository import initialize
 from src.agent.routes import router
 from src.agent.schemas import AgentError
+from src.memory import retrieval
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await asyncio.to_thread(initialize)
+    await asyncio.to_thread(retrieval.initialize)
     yield
 
 

@@ -9,14 +9,32 @@ from pydantic import ValidationError
 
 from src.agent import repository, tools
 from src.agent.engine import run_agent
-from src.agent.schemas import AgentError, Answer, Chat
+from src.agent.schemas import AgentError, Answer, Chat, MemoryFact
 from src.core.auth import User
 from src.core.config import load_config
 from src.core.database import connect_agent
+from src.memory import repository as memory
 
 router = APIRouter()
 Dialog = Annotated[str, Path(min_length=1, max_length=100)]
 Key = Annotated[str, Header(min_length=1, max_length=128, pattern=r"^\S+$")]
+
+
+@router.get("/memories")
+def memories(user: User) -> list[MemoryFact]:
+    return memory.get_memories(user)
+
+
+@router.put("/memories")
+def remember(user: User, fact: MemoryFact):
+    return memory.save(user, fact.memory_key, fact.value)
+
+
+@router.delete("/memories/{memory_key}")
+def forget(
+    user: User, memory_key: Annotated[str, Path(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
+):
+    return memory.delete(user, memory_key)
 
 
 @router.get("/health")

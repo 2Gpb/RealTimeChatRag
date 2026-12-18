@@ -27,6 +27,7 @@ FROM retrieval AS agent
 RUN HOME=/root uv sync --locked --no-default-groups --group rag --group agent --no-install-project
 COPY src/core/auth.py src/core/database.py src/core/domain_api.py src/core/
 COPY src/rag/retrieval.py src/rag/
+COPY src/memory/ src/memory/
 COPY src/agent/ src/agent/
 COPY prompts/ prompts/
 USER 10001

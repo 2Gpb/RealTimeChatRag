@@ -33,3 +33,13 @@ CREATE TABLE IF NOT EXISTS proposals (
     UNIQUE (user_id, confirmation_key),
     FOREIGN KEY (user_id, dialog_id) REFERENCES dialogs
 );
+
+CREATE TABLE IF NOT EXISTS memories (
+    user_id text NOT NULL,
+    memory_key text NOT NULL,
+    memory_id uuid NOT NULL UNIQUE,
+    value text NOT NULL,
+    is_active boolean NOT NULL DEFAULT TRUE,
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, memory_key)
+);

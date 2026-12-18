@@ -10,6 +10,14 @@ class Arguments(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+class MemoryKey(Arguments):
+    memory_key: str = Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")
+
+
+class MemoryFact(MemoryKey):
+    value: str = Field(min_length=1, max_length=500)
+
+
 class SearchArgs(Arguments):
     query: str = Field(min_length=1, max_length=1000)
 

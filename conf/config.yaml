@@ -3,5 +3,6 @@ defaults:
   - embedding: minilm
   - retrieval: baseline
   - llm: default
+  - memory: default
   - agent: default
   - _self_

@@ -1,5 +1,6 @@
 import asyncio
 import os
+from contextlib import closing
 from uuid import uuid4
 
 import httpx
@@ -10,6 +11,7 @@ from src.agent import repository, tools
 from src.agent.main import app
 from src.core.config import load_config
 from src.core.database import connect_agent
+from src.memory import retrieval
 from src.rag.schemas import SearchResult
 
 
@@ -27,7 +29,13 @@ def agent_db(client):
                 patch.delenv("LLM_API_KEY", raising=False)
                 load_config.cache_clear()
                 repository.initialize()
-                yield
+                load_config().memory.collection = name
+                retrieval.initialize()
+                try:
+                    yield
+                finally:
+                    with closing(retrieval.client()) as vectors:
+                        vectors.delete_collection(name)
         finally:
             load_config.cache_clear()
             admin.execute(sql.SQL("DROP DATABASE {}").format(identifier))

@@ -6,6 +6,7 @@ from pathlib import Path
 from src.agent import llm, tools
 from src.agent.schemas import AgentError, Proposal
 from src.core.config import load_config
+from src.memory.repository import recall
 
 PROMPT = (Path(__file__).resolve().parents[2] / "prompts/agent.txt").read_text()
 
@@ -13,13 +14,17 @@ PROMPT = (Path(__file__).resolve().parents[2] / "prompts/agent.txt").read_text()
 async def run_agent(user: str, question: str, history: list, trace: dict):
     cfg = load_config().agent
     docs = await tools.retrieve(question, trace)
+    memories = await asyncio.to_thread(recall, user, question)
+    trace["memory_ids"] = [str(fact["memory_id"]) for fact in memories]
+    preferences = {fact["memory_key"]: fact["value"] for fact in memories}
     messages = [
         {"role": "system", "content": PROMPT},
         *history,
         {
             "role": "user",
             "content": json.dumps(
-                {"question": question, "documents": docs}, ensure_ascii=False
+                {"question": question, "documents": docs, "memories": preferences},
+                ensure_ascii=False,
             ),
         },
     ]
