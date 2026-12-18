@@ -417,7 +417,7 @@ wheels = [
 name = "nimbus"
 version = "0.1.0"
 source = { virtual = "." }
-default-groups = ["dev", "rag"]
+default-groups = ["agent", "dev", "rag"]
 dependencies = [
     { name = "fastapi" },
     { name = "hydra-core" },
@@ -427,8 +427,10 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
-dev = [
+agent = [
     { name = "httpx" },
+]
+dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -447,8 +449,8 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+agent = [{ name = "httpx", specifier = ">=0.29.0" }]
 dev = [
-    { name = "httpx", specifier = ">=0.29.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff" },
 ]

@@ -1,0 +1,6 @@
+max_steps: 6
+max_tool_calls: 10
+max_repeated_calls: 2
+request_timeout: 60
+tool_timeout: 5
+history_limit: 6

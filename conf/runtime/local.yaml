@@ -18,3 +18,4 @@ domain_db:
 domain_url: http://127.0.0.1:${oc.env:DOMAIN_PORT}
 
 embedding_cache: .models
+agent_url: http://127.0.0.1:${oc.env:AGENT_PORT,8000}

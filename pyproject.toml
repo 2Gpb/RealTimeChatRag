@@ -11,8 +11,10 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = [
+agent = [
     "httpx>=0.29.0",
+]
+dev = [
     "pytest>=9.2.0",
     "ruff",
 ]
@@ -22,4 +24,4 @@ rag = [
 ]
 
 [tool.uv]
-default-groups = ["dev", "rag"]
+default-groups = ["dev", "rag", "agent"]

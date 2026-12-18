@@ -23,6 +23,7 @@ def main() -> None:
     for name, url in {
         "Qdrant": f"{config.qdrant.url}/readyz",
         "Domain API": f"{config.domain_url}/health",
+        "Agent API": f"{config.agent_url}/health",
     }.items():
         try:
             with urlopen(url, timeout=config.timeout) as response:

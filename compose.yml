@@ -57,6 +57,38 @@ services:
       timeout: 3s
       retries: 20
 
+  agent:
+    build:
+      context: .
+      target: agent
+    environment:
+      RUNTIME: docker
+      POSTGRES_DB: ${POSTGRES_DB:?Run make env}
+      POSTGRES_USER: ${POSTGRES_USER:?Run make env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make env}
+      ALICE_TOKEN: ${ALICE_TOKEN:?Run make env}
+      ANTON_TOKEN: ${ANTON_TOKEN:?Run make env}
+      OLGA_TOKEN: ${OLGA_TOKEN:?Run make env}
+      BORIS_TOKEN: ${BORIS_TOKEN:?Run make env}
+      LLM_BASE_URL: ${LLM_BASE_URL}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    volumes:
+      - embedding_cache:/app/.models
+    depends_on:
+      postgres:
+        condition: service_healthy
+      domain:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${AGENT_PORT:?Run make env}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   rag:
     profiles: [tools]
     build:

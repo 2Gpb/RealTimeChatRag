@@ -2,10 +2,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException
 
+from src.core.auth import User
 from src.core.database import connect_domain
+from src.core.domain_api import Account, Service, ServiceStatus, Ticket, TicketCreate
 from src.domain import repository
-from src.domain.auth import User
-from src.domain.schemas import Account, Service, ServiceStatus, Ticket, TicketCreate
 
 router = APIRouter()
 

@@ -16,3 +16,4 @@ qdrant:
 domain_url: http://domain:8000
 
 embedding_cache: /app/.models
+agent_url: http://agent:8000

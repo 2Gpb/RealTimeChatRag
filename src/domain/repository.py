@@ -1,7 +1,7 @@
 from uuid import uuid4
 
 from src.core.database import connect_domain
-from src.domain.schemas import TicketCreate
+from src.core.domain_api import TicketCreate
 
 
 class KeyConflict(Exception):
