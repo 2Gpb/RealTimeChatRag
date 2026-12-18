@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?Run make env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make env}
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:?Set port in .env}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -17,10 +17,48 @@ services:
       timeout: 3s
       retries: 20
 
+  domain-postgres:
+    image: postgres:17.7
+    environment:
+      POSTGRES_DB: ${DOMAIN_DB_NAME:?Run make env}
+      POSTGRES_USER: ${DOMAIN_DB_USER:?Run make env}
+      POSTGRES_PASSWORD: ${DOMAIN_DB_PASSWORD:?Run make env}
+    ports:
+      - "127.0.0.1:${DOMAIN_DB_PORT:?Set port in .env}:5432"
+    volumes:
+      - domain_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  domain:
+    build: .
+    environment:
+      RUNTIME: docker
+      DOMAIN_DB_NAME: ${DOMAIN_DB_NAME:?Run make env}
+      DOMAIN_DB_USER: ${DOMAIN_DB_USER:?Run make env}
+      DOMAIN_DB_PASSWORD: ${DOMAIN_DB_PASSWORD:?Run make env}
+      ALICE_TOKEN: ${ALICE_TOKEN:?Run make env}
+      ANTON_TOKEN: ${ANTON_TOKEN:?Run make env}
+      OLGA_TOKEN: ${OLGA_TOKEN:?Run make env}
+      BORIS_TOKEN: ${BORIS_TOKEN:?Run make env}
+    depends_on:
+      domain-postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DOMAIN_PORT:?Set port in .env}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   qdrant:
     image: qdrant/qdrant:v1.16.3
     ports:
-      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+      - "127.0.0.1:${QDRANT_PORT:?Set port in .env}:6333"
     volumes:
       - qdrant_data:/qdrant/storage
     healthcheck:
@@ -39,3 +77,4 @@ services:
 volumes:
   postgres_data:
   qdrant_data:
+  domain_postgres_data:

@@ -1,34 +1,36 @@
-import os
 from urllib.request import urlopen
 
 import psycopg
-from hydra import compose, initialize
+
+from src.core.config import load_config
+from src.core.database import connect_agent, connect_domain
 
 
 def main() -> None:
-    with initialize(version_base=None, config_path="../conf"):
-        config = compose(config_name="config").runtime
-
+    config = load_config()
     errors = []
-    try:
-        with psycopg.connect(
-            **config.postgres,
-            password=os.environ["POSTGRES_PASSWORD"],
-            connect_timeout=config.timeout,
-        ) as connection:
-            if connection.execute("SELECT 1").fetchone() != (1,):
-                raise RuntimeError("Unexpected result from SELECT 1")
-        print("PostgreSQL: OK")
-    except (psycopg.Error, RuntimeError) as error:
-        errors.append(f"PostgreSQL: {error}")
+    for name, connect in {
+        "Agent PostgreSQL": connect_agent,
+        "Domain PostgreSQL": connect_domain,
+    }.items():
+        try:
+            with connect() as connection:
+                connection.execute("SELECT 1")
+            print(f"{name}: OK")
+        except psycopg.Error as error:
+            errors.append(f"{name}: {error}")
 
-    try:
-        with urlopen(f"{config.qdrant.url}/readyz", timeout=config.timeout) as response:
-            if response.status != 200:
-                raise RuntimeError(f"HTTP {response.status}")
-        print("Qdrant: OK")
-    except (OSError, RuntimeError) as error:
-        errors.append(f"Qdrant: {error}")
+    for name, url in {
+        "Qdrant": f"{config.qdrant.url}/readyz",
+        "Domain API": f"{config.domain_url}/health",
+    }.items():
+        try:
+            with urlopen(url, timeout=config.timeout) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"HTTP {response.status}")
+            print(f"{name}: OK")
+        except (OSError, RuntimeError) as error:
+            errors.append(f"{name}: {error}")
 
     if errors:
         raise SystemExit("\n".join(errors))

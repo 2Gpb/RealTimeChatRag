@@ -1,0 +1,16 @@
+defaults:
+  - local
+  - _self_
+
+postgres:
+  host: postgres
+  port: 5432
+
+domain_db:
+  host: domain-postgres
+  port: 5432
+
+qdrant:
+  url: http://qdrant:6333
+
+domain_url: http://domain:8000

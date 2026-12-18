@@ -1,0 +1,10 @@
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!conf/
+!src/
+!data/
+data/*
+!data/service_state.json
+**/__pycache__/

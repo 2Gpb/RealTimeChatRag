@@ -3,9 +3,16 @@ name = "nimbus"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "fastapi>=0.168.3",
     "hydra-core>=1.3.8",
     "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
+    "uvicorn>=0.58.0",
 ]
 
 [dependency-groups]
-dev = ["ruff"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff",
+]
