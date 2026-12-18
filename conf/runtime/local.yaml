@@ -1,0 +1,10 @@
+postgres:
+  host: 127.0.0.1
+  port: ${oc.env:POSTGRES_PORT,5432}
+  dbname: ${oc.env:POSTGRES_DB}
+  user: ${oc.env:POSTGRES_USER}
+
+qdrant:
+  url: http://127.0.0.1:${oc.env:QDRANT_PORT,6333}
+
+timeout: 5
