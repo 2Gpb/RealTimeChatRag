@@ -8,7 +8,7 @@ from src.memory import retrieval
 def test_recall_after_restart(post, monkeypatch):
     context = []
 
-    async def generate(messages, schemas):
+    async def generate(messages, schemas, emit):
         context.append(json.loads(messages[-1]["content"])["memories"])
         return llm.Completion(choices=[{"message": {"content": "OK"}}])
 
@@ -45,7 +45,7 @@ def test_memory_tools(post, monkeypatch):
     fact = {"memory_key": "answer_style", "value": "Кратко"}
     results = []
 
-    async def generate(messages, schemas):
+    async def generate(messages, schemas, emit):
         if messages[-1]["role"] == "tool":
             results.extend(
                 json.loads(m["content"]) for m in messages if m["role"] == "tool"

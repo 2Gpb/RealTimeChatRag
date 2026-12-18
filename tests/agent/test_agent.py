@@ -21,7 +21,7 @@ def calls(*items):
 def test_tool_loop(post, monkeypatch):
     seen = []
 
-    async def generate(messages, schemas):
+    async def generate(messages, schemas, emit):
         seen.append(messages.copy())
         if len(seen) == 1:
             return calls(
@@ -63,7 +63,7 @@ def test_tool_loop(post, monkeypatch):
 
 
 def test_repeats(post, monkeypatch):
-    async def generate(messages, schemas):
+    async def generate(messages, schemas, emit):
         return calls(("get_account", {}))
 
     monkeypatch.setattr(llm, "generate", generate)
@@ -73,7 +73,7 @@ def test_repeats(post, monkeypatch):
 
 
 def test_confirmation(post, monkeypatch):
-    async def generate(messages, schemas):
+    async def generate(messages, schemas, emit):
         question = json.loads(messages[-1]["content"])["question"]
         if question == "да":
             return llm.Completion(
@@ -113,6 +113,17 @@ def test_confirmation(post, monkeypatch):
     assert post(proposal=new, key="other").status_code == 409
     ticket = post(proposal=new).json()
     assert post(proposal=new).json() == ticket
+    with connect_agent() as db:
+        trace = db.execute(
+            "SELECT trace FROM proposals JOIN agent_requests USING (request_id) WHERE proposal_id=%s",
+            (new,),
+        ).fetchone()["trace"]
+    assert [a["status"] for a in trace["confirmations"]] == [
+        "response_lost",
+        "completed",
+        "completed",
+    ]
+    assert trace["confirmations"][1]["ticket_id"] == ticket["ticket_id"]
     assert tickets() == [
         {"ticket_id": ticket["ticket_id"], "description": "Не найден файл"}
     ]

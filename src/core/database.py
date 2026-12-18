@@ -24,3 +24,14 @@ def connect_agent():
         connect_timeout=config.timeout,
         row_factory=dict_row,
     )
+
+
+async def connect_agent_async():
+    config = load_config().runtime
+    return await psycopg.AsyncConnection.connect(
+        **config.postgres,
+        password=os.environ["POSTGRES_PASSWORD"],
+        connect_timeout=config.timeout,
+        row_factory=dict_row,
+        autocommit=True,
+    )

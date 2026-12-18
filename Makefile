@@ -18,3 +18,11 @@ test: env
 
 down: env
 	docker compose down
+
+.PHONY: chat traces
+
+chat: env
+	uv run --locked --env-file .env python -m tools.chat $(ARGS)
+
+traces: env
+	uv run --locked --env-file .env python -m tools.traces $(IDS)
