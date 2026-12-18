@@ -1,0 +1,32 @@
+{
+  "variant": "baseline",
+  "config_version": "375e8151efa79aab",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "questions": {
+    "dev-01": "Можно загрузить файл 800 МиБ на Team?",
+    "dev-03": "На Team история файла — 30 дней или 30 версий?",
+    "dev-04": "Для Team пришёл 429 и Retry-After: 9. Когда повторять?",
+    "dev-07": "Какой у моей организации сейчас тариф?",
+    "dev-09": "Проверь статус моего обращения T100."
+  },
+  "levels": {
+    "1": {
+      "requests": 10,
+      "error_rate": 0.0,
+      "median_ttft_ms": 12350.582,
+      "median_duration_ms": 12824.9
+    },
+    "4": {
+      "requests": 10,
+      "error_rate": 0.0,
+      "median_ttft_ms": 10975.693,
+      "median_duration_ms": 11293.7965
+    },
+    "8": {
+      "requests": 10,
+      "error_rate": 0.0,
+      "median_ttft_ms": 7805.4445,
+      "median_duration_ms": 8490.67
+    }
+  }
+}

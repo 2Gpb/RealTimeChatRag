@@ -38,3 +38,9 @@ evaluate: env
 
 eval-score:
 	uv run --locked python -m evaluation.score $(OUT)
+
+.PHONY: load
+LOAD_OUT ?= reports/load
+
+load: env
+	uv run --locked --env-file .env python -m evaluation.load $(LOAD_OUT)
